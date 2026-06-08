@@ -1,0 +1,4 @@
+# 原始 GC 高解析檔（4MB，使用者本機；由 00_process.py 讀取）
+data/coffee_gc_raw.csv
+__pycache__/
+*.pyc

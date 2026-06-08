@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GC 氣相層析 × 咖啡品種 — PCA / PLS-DA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FFFFFF;--paper2:#F2EDDC;--ink:#1A1A1A;--ink-soft:#403a30;--teal:#0E7C7B;--coral:#E36414;--gold:#C8941F;--line:#D9D2BE;--cover:#119C9A;}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;font-family:'Noto Sans TC',system-ui,sans-serif;font-weight:500;color:var(--ink);background:var(--paper);line-height:1.65;font-size:18px;}
+h1,h2,h3{font-weight:900;line-height:1.2;}
+a{color:var(--teal);text-decoration:none;} a:hover{text-decoration:underline;}
+code,pre,kbd{font-family:'JetBrains Mono','Fira Code',Consolas,monospace;}
+nav{position:sticky;top:0;z-index:50;background:rgba(26,26,26,.96);backdrop-filter:blur(6px);display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 22px;}
+nav .brand{color:#fff;font-weight:900;font-size:17px;margin-right:auto;}
+nav .brand b{color:var(--gold);}
+nav a{color:#e9e4d6;font-weight:700;font-size:14.5px;padding:6px 11px;border-radius:8px;}
+nav a:hover{background:rgba(255,255,255,.12);text-decoration:none;color:#fff;}
+.hero{background:var(--cover);color:var(--paper);padding:80px 22px 64px;text-align:center;}
+.hero h1{font-size:clamp(32px,5.6vw,60px);margin:0 0 14px;}
+.hero h1 .accent{color:#FFDE7A;}
+.hero .sub{font-size:clamp(16px,2.4vw,21px);color:rgba(255,255,255,.92);max-width:760px;margin:0 auto;}
+.hero .facts{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin-top:30px;}
+.hero .fact b{display:block;font-size:32px;font-weight:900;color:#FFDE7A;}
+.hero .fact span{font-size:14px;color:rgba(255,255,255,.82);font-weight:700;}
+main{max-width:1080px;margin:0 auto;padding:0 22px;}
+section{padding:60px 0 8px;scroll-margin-top:64px;border-top:1px solid var(--line);}
+section:first-of-type{border-top:none;}
+.kicker{color:var(--coral);font-weight:900;font-size:15px;letter-spacing:.14em;text-transform:uppercase;}
+section h2{font-size:clamp(27px,4vw,40px);margin:6px 0 8px;}
+section h3{font-size:22px;margin:32px 0 10px;color:var(--teal);}
+p{margin:14px 0;}
+.lead{font-size:20px;color:var(--ink-soft);}
+.grid{display:grid;gap:18px;margin:24px 0;}
+.g3{grid-template-columns:repeat(3,1fr);} .g2{grid-template-columns:repeat(2,1fr);}
+.card{background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:22px;}
+.card h4{margin:0 0 8px;font-size:18px;font-weight:900;color:var(--teal);}
+.card.coral h4{color:var(--coral);}
+figure{margin:26px 0;background:var(--paper2);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;}
+figure img{max-width:100%;height:auto;border-radius:8px;display:block;margin:0 auto;}
+figcaption{font-size:15px;color:var(--ink-soft);font-weight:700;margin-top:10px;}
+figcaption b{color:var(--coral);}
+.callout{border-left:6px solid var(--teal);background:var(--paper2);border-radius:0 14px 14px 0;padding:18px 22px;margin:24px 0;font-size:18px;}
+.callout.coral{border-color:var(--coral);}
+.callout .tag{font-weight:900;color:var(--teal);} .callout.coral .tag{color:var(--coral);}
+.eq{background:var(--paper2);border:1px dashed var(--teal);border-radius:12px;padding:14px 18px;margin:18px 0;text-align:center;font-size:19px;}
+pre{background:#1f2329;border-radius:14px;padding:0;margin:18px 0;overflow:auto;border:1px solid #2c313a;}
+pre code{display:block;padding:20px 22px;font-size:14px;line-height:1.6;background:transparent;color:#e9e4d6;}
+.codecap{font-size:14px;font-weight:700;color:var(--ink-soft);margin:18px 0 -8px;}
+.steps{counter-reset:s;list-style:none;padding:0;}
+.steps li{position:relative;padding:10px 0 10px 46px;border-bottom:1px solid var(--line);}
+.steps li:last-child{border-bottom:none;}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:8px;width:30px;height:30px;background:var(--teal);color:#fff;border-radius:50%;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px;}
+table{width:100%;border-collapse:collapse;margin:24px 0;font-size:16px;background:var(--paper2);border-radius:14px;overflow:hidden;}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);}
+th{background:var(--teal);color:#fff;font-weight:900;}
+tr:last-child td{border-bottom:none;}
+td b.teal{color:var(--teal);} td b.coral{color:var(--coral);}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0;}
+.btn{background:var(--teal);color:#fff;font-weight:900;padding:12px 20px;border-radius:12px;font-size:15px;}
+.btn.coral{background:var(--coral);} .btn:hover{text-decoration:none;opacity:.92;}
+footer{background:var(--cover);color:rgba(255,255,255,.85);padding:38px 22px;margin-top:56px;text-align:center;font-size:14px;}
+footer b{color:#FFDE7A;}
+@media(max-width:760px){.g3,.g2{grid-template-columns:1fr;}body{font-size:17px;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">GC 氣相層析 × 咖啡品種 <b>·</b> PCA / PLS-DA</span>
+  <a href="#data">資料集</a><a href="#pca">PCA</a><a href="#plsda">PLS-DA</a><a href="#python">Python</a><a href="#orange">Orange</a><a href="#summary">總結</a>
+</nav>
+
+<header class="hero">
+  <h1>從氣相層析指紋，分出<span class="accent">咖啡品種</span></h1>
+  <p class="sub">用 14 支咖啡的氣相層析（GC）層析圖，學兩個化學計量學核心方法：<br>PCA 探索化學結構、PLS-DA 鑑別 Arabica / Robusta。</p>
+  <div class="facts">
+    <div class="fact"><b>14</b><span>咖啡樣本</span></div>
+    <div class="fact"><b>66451</b><span>滯留時間點</span></div>
+    <div class="fact"><b>PC1 58%</b><span>主變異</span></div>
+    <div class="fact"><b>92.9%</b><span>品種分類(LOO)</span></div>
+  </div>
+</header>
+
+<main>
+
+<!-- DATA -->
+<section id="data">
+  <span class="kicker">資料集 · GC 層析</span>
+  <h2>14 支咖啡的氣相層析指紋</h2>
+  <p class="lead">氣相層析（Gas Chromatography, GC）把咖啡裡的揮發 / 半揮發成分依「滯留時間」一個個分開，輸出一條<b>層析圖</b>（時間 vs 訊號強度）。本資料有 <b>14 支咖啡</b>（標註 <b>Arabica 8 支 / Robusta 6 支</b>），每支量得 1.7–46 分鐘共 <b>66451 個點</b>。和 FTIR / NMR 不同，這份資料<b>自帶真實品種標籤</b>，是乾淨的監督式分類問題。</p>
+  <div class="grid g3">
+    <div class="card"><h4>分離成分</h4>不同成分滯留時間不同，一條層析圖 = 咖啡的揮發性化學指紋。</div>
+    <div class="card"><h4>真實標籤</h4>每支咖啡已知品種（A / R），PLS-DA 可直接學「怎麼分」。</div>
+    <div class="card coral"><h4>挑戰</h4>樣本只有 <b>14 支</b>、特徵卻有上萬個——<b>必須降維 + 嚴格驗證</b>，否則極易過度配適。</div>
+  </div>
+  <figure>
+    <img src="python/figures/gc01_chromatogram.png" alt="Arabica vs Robusta 平均 GC 層析圖">
+    <figcaption>Arabica 與 Robusta 的平均層析圖（分箱至 0.1 分鐘、443 點）。兩品種在多個滯留時間的<b>峰高比例不同</b>。</figcaption>
+  </figure>
+  <h3>前處理：面積標準化 + 分箱</h3>
+  <p>每支層析圖先做 <b>面積標準化</b>（總面積縮放為 1，消除進樣量差異），再 <b>分箱</b>（每 0.1 分鐘併成一個點 → 443 個特徵，降維去噪、緩解微小滯留時間偏移）。</p>
+  <figure>
+    <img src="python/figures/gc02_zoom.png" alt="差異最大的滯留時間區段">
+    <figcaption>差異最大的滯留時間區段（<b>~23 分鐘附近</b>）：Arabica 與 Robusta 在這裡的峰明顯不同——是後面模型主要的判別依據之一。</figcaption>
+  </figure>
+  <table>
+    <tr><th>項目</th><th>數值</th><th>說明</th></tr>
+    <tr><td>樣本數</td><td><b class="teal">14</b></td><td>Arabica 8 / Robusta 6（c14–c27）</td></tr>
+    <tr><td>原始時間點</td><td><b class="teal">66451</b></td><td>1.7–46 分鐘</td></tr>
+    <tr><td>分箱後維度</td><td><b class="teal">443</b></td><td>0.1 分鐘 / 桶</td></tr>
+    <tr><td>分類目標</td><td><b class="coral">Arabica / Robusta</b></td><td>真實品種標籤（非自訂）</td></tr>
+  </table>
+</section>
+
+<!-- PCA -->
+<section id="pca">
+  <span class="kicker">方法一 · 非監督</span>
+  <h2>PCA：把 443 個時間點壓成幾個方向</h2>
+  <p class="lead">主成分分析（PCA）不看品種標籤，只在資料最分散的方向上建立新座標。少數幾個主成分就能描述整體化學結構，幫我們先「看看」這 14 支咖啡有沒有自然分群。</p>
+  <div class="eq">層析矩陣 X (14×443) ≈ 分數 T × 負荷 Pᵀ ＋ 殘差</div>
+  <div class="grid g2">
+    <figure><img src="python/figures/gc03_scree.png" alt="PCA 陡坡圖"><figcaption>陡坡圖：<b>PC1 佔 58.5%</b>，單一方向就抓住大半變異。</figcaption></figure>
+    <figure><img src="python/figures/gc04_scores.png" alt="PCA 分數圖"><figcaption>分數圖依品種上色：Arabica 與 Robusta 沿 <b>PC1</b> 大致分到兩側——<b>不用標籤</b>就看得出品種結構。</figcaption></figure>
+  </div>
+  <figure><img src="python/figures/gc05_loadings.png" alt="PC1 負荷對滯留時間"><figcaption>PC1 負荷對滯留時間：幾個特定滯留時間（含 ~23 分鐘）貢獻最大——對應到區分兩品種的關鍵成分。</figcaption></figure>
+  <div class="callout"><span class="tag">PCA 的收穫：</span>非監督就能看出兩品種大致分開，代表 GC 指紋確實帶有品種資訊，建監督模型有譜。</div>
+</section>
+
+<!-- PLS-DA -->
+<section id="plsda">
+  <span class="kicker">方法二 · 監督分類</span>
+  <h2>PLS-DA：鑑別 Arabica / Robusta</h2>
+  <p class="lead">偏最小平方判別分析（PLS-DA）把類別編成 0/1，對它做 PLS 找「最能分開兩類」的方向，再以 0.5 為界判類。特別適合「特徵多（443）、樣本少（14）、又高度共線」的層析資料。</p>
+  <div class="eq">品種 y ∈ {Arabica=0, Robusta=1} ──PLS──▶ 預測分數 ŷ　→　ŷ &gt; 0.5 判為 Robusta</div>
+  <div class="grid g2">
+    <figure><img src="python/figures/gc06_plsda_scores.png" alt="PLS-DA 潛在空間"><figcaption>PLS 潛在空間：Arabica 與 Robusta 在 LV1 清楚分開。</figcaption></figure>
+    <figure><img src="python/figures/gc07_plsda_cm.png" alt="混淆矩陣"><figcaption><b>留一交叉驗證(LOO)</b>混淆矩陣：<b>準確率 92.9%、AUC 0.98</b>。Arabica 全對，Robusta 6 支誤判 1 支。</figcaption></figure>
+  </div>
+  <figure><img src="python/figures/gc08_plsda_coef.png" alt="PLS-DA 判別係數"><figcaption>判別係數對滯留時間：模型靠少數幾個滯留時間區段做判別——回連到真實的成分差異。</figcaption></figure>
+  <div class="callout coral"><span class="tag">⚠️ 樣本太少，別過度樂觀</span>
+    只有 14 支咖啡、卻有 443 個特徵，<b>n ≪ p</b> 極易過度配適。我們用 <b>留一交叉驗證（LOO）</b>誠實評估（每次留一支當測試），但 14 支的結論仍只是<b>概念示範</b>——要當真，需要幾十、上百支獨立樣本與保留測試集。</div>
+</section>
+
+<!-- PYTHON -->
+<section id="python">
+  <span class="kicker">動手做 · Python</span>
+  <h2>用 scikit-learn 重現</h2>
+  <pre><code>pip install pandas numpy scikit-learn matplotlib
+python python/00_process.py    # 讀 GC 原始檔、面積歸一、分箱(443) -> CSV / Orange
+python python/01_explore.py    # Arabica vs Robusta 平均層析圖 + 差異區段
+python python/02_pca.py        # 標準化 + PCA -> 陡坡 / 分數 / 負荷
+python python/03_plsda.py      # PLS-DA 品種分類（留一交叉驗證）</code></pre>
+  <p class="codecap">PLS-DA 的核心（scikit-learn）：</p>
+  <pre><code>from sklearn.cross_decomposition import PLSRegression
+from sklearn.model_selection import cross_val_predict, LeaveOneOut
+y = (variety == "Robusta").astype(int)          # 類別編成 0/1
+ycv = cross_val_predict(PLSRegression(2), X, y.astype(float), cv=LeaveOneOut())
+pred = (ycv > 0.5).astype(int)                  # 0.5 為界判類</code></pre>
+</section>
+
+<!-- ORANGE -->
+<section id="orange">
+  <span class="kicker">動手做 · 不寫程式</span>
+  <h2>用 Orange Data Mining 拉一遍</h2>
+  <p>資料檔 <code>data/coffee_gc_orange.tab</code>（<code>variety</code> 已設 class、443 個滯留時間特徵）。</p>
+  <ol class="steps">
+    <li><b>File</b> → 開 <code>coffee_gc_orange.tab</code> → 接 <b>Data Table</b>（14 列）。</li>
+    <li><b>Preprocess</b> → 勾 <b>Normalize features</b>（標準化）。</li>
+    <li><b>PCA</b> → 接 <b>Scatter Plot</b>，x=PC1、y=PC2、Color=<code>variety</code> → 看兩品種分開。</li>
+    <li><b>分類</b>：把 <code>variety</code> 設 Target → <b>PLS</b> 或 <b>Logistic Regression</b> → <b>Test &amp; Score</b>（選 <b>Leave one out</b>）→ <b>Confusion Matrix</b>。</li>
+  </ol>
+  <div class="callout coral"><span class="tag">提醒：</span>樣本只有 14，Test &amp; Score 一定要用 <b>Leave-one-out</b> 而非隨機分割；準確率高也別過度解讀。</div>
+</section>
+
+<!-- SUMMARY -->
+<section id="summary">
+  <span class="kicker">總結</span>
+  <h2>一條層析圖，兩個方法</h2>
+  <div class="grid g3">
+    <div class="card"><h4>PCA</h4>非監督探索：14 支咖啡的主要差異方向，PC1 就大致對上品種。</div>
+    <div class="card coral"><h4>PLS-DA</h4>監督分類：用 GC 指紋分 Arabica / Robusta，LOO 準確率 92.9%、AUC 0.98。</div>
+    <div class="card"><h4>素養</h4>n ≪ p 易過配；用 LOO 誠實驗證，小樣本結論僅供示範。</div>
+  </div>
+  <h3>同主題搭配課程（咖啡真偽鑑別）</h3>
+  <div class="btnrow">
+    <a class="btn" href="https://tai-shengyeh.github.io/ftir-food-analysis/teaching.html">FTIR × 咖啡 ↗</a>
+    <a class="btn coral" href="https://tai-shengyeh.github.io/benchtop-nmr-coffee/teaching.html">Benchtop NMR × 咖啡 ↗</a>
+    <a class="btn" href="https://tai-shengyeh.github.io/coffee_pgmm_R_code/coffee_pgmm.html">咖啡化學成分 PCA/GMM ↗</a>
+  </div>
+  <p>資料來源：使用者提供之咖啡 GC 層析資料（14 支，Arabica / Robusta；2020）。教學示範用途。</p>
+</section>
+
+</main>
+<footer>
+  <b>GC 氣相層析 × 咖啡品種</b> — PCA / PLS-DA 教學包 ｜ 葉泰聖 ｜
+  <a href="https://tai-shengyeh.github.io/" style="color:#9fe6e4">課程總入口</a>
+</footer>
+</body>
+</html>
